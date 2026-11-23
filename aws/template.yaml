@@ -1,0 +1,210 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  스토리브릿지 프로토타입. 정적 페이지(S3 + CloudFront, HTTPS)와 분석 서버(Lambda Function URL).
+  녹화는 저장하지 않고, Lambda가 음성 조각과 평가 요청을 OpenAI로 전달만 한다.
+
+Parameters:
+  DemoCode:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: 입장 코드 목록(쉼표로 구분). 코드마다 연습 기록이 따로 저장된다. 비우면 코드 없이 누구나 쓸 수 있다.
+  KeyParam:
+    Type: String
+    Default: /story-bridge/openai-key
+    Description: OpenAI API 키를 넣어 둔 SSM Parameter Store(SecureString) 이름
+  ExtraOrigin:
+    Type: String
+    Default: https://muniv.github.io
+    Description: CloudFront 주소 말고 분석 서버를 부를 수 있는 주소 하나 (GitHub Pages)
+  LlmModel:
+    Type: String
+    Default: gpt-6-luna
+  SttModel:
+    Type: String
+    Default: whisper-1
+  RateLimit:
+    Type: Number
+    Default: 120
+    Description: IP마다 10분 동안 허용하는 요청 수 (받아쓰기는 2로 계산)
+
+Resources:
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  DataBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins:
+              - !Sub "https://${Distribution.DomainName}"
+              - !Ref ExtraOrigin
+            AllowedMethods: [GET, PUT]
+            AllowedHeaders: ["*"]
+            MaxAge: 3600
+
+  SiteOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-site"
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub "${AWS::StackName} static site"
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        PriceClass: PriceClass_200
+        Origins:
+          - Id: site
+            DomainName: !GetAtt SiteBucket.RegionalDomainName
+            OriginAccessControlId: !Ref SiteOAC
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: site
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          AllowedMethods: [GET, HEAD]
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub "${SiteBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+
+  ApiRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: read-openai-key
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${KeyParam}"
+        - PolicyName: session-storage
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+                Resource: !Sub "${DataBucket.Arn}/u/*"
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "${DataBucket.Arn}/books/*"
+              - Effect: Allow
+                Action: polly:SynthesizeSpeech
+                Resource: "*"
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt DataBucket.Arn
+
+  ApiFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: nodejs22.x
+      Handler: index.handler
+      Role: !GetAtt ApiRole.Arn
+      Timeout: 180
+      MemorySize: 512
+      Environment:
+        Variables:
+          DEMO_CODE: !Ref DemoCode
+          DATA_BUCKET: !Ref DataBucket
+          KEY_PARAM: !Ref KeyParam
+          LLM_MODEL: !Ref LlmModel
+          STT_MODEL: !Ref SttModel
+          RATE_LIMIT: !Ref RateLimit
+      Code:
+        # 자리만 잡아 두는 코드. 실제 코드는 aws/deploy.sh가 aws/lambda/index.mjs로 올린다.
+        ZipFile: |
+          exports.handler = async () => ({ statusCode: 503, body: JSON.stringify({ error: { message: "배포 중이에요" } }) });
+
+  ApiUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt ApiFunction.Arn
+      AuthType: NONE
+      Cors:
+        AllowOrigins:
+          - !Sub "https://${Distribution.DomainName}"
+          - !Ref ExtraOrigin
+        AllowMethods: [GET, POST]
+        AllowHeaders: [content-type, x-demo-code]
+        MaxAge: 86400
+
+  ApiUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ApiFunction
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  ApiInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ApiFunction
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  SiteUrl:
+    Value: !Sub "https://${Distribution.DomainName}"
+  ApiBase:
+    Value: !GetAtt ApiUrl.FunctionUrl
+  BucketName:
+    Value: !Ref SiteBucket
+  DistributionId:
+    Value: !Ref Distribution
+  FunctionName:
+    Value: !Ref ApiFunction
+  DataBucketName:
+    Value: !Ref DataBucket
