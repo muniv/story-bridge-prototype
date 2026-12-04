@@ -123,6 +123,13 @@ footer{margin-top:28px;font-size:.8rem;color:var(--ink-2);display:flex;justify-c
 .kv .k{background:var(--bg);border:1px solid var(--line);border-radius:var(--r3);padding:10px 12px}
 .kv .k .v{font-family:var(--display);font-size:1.5rem;line-height:1.1;font-weight:800;letter-spacing:-.3px}
 .kv .k .l{font-size:.78rem;color:var(--ink-2)}
+@media print{
+  :root,:root[data-theme="dark"],:root:not([data-theme="light"]){--bg:#fff;--paper:#fff;--ink:#191F28;--ink-2:#55606e;--line:#D1D6DC;--line-2:#B9C0C8;--accent:#E05400;--accent-soft:#FFEFE5;--accent-deep:#CC4D00;--sea:#E05400;--sea-soft:#FFEFE5;--ok:#1F9D5B;--ok-soft:#E3F5EB;--warn:#B9740F;--warn-soft:#FBF1DC;color-scheme:light}
+  body{background:#fff} #who,#uiLang,#topNote,.steps,.toast,button,.player,#L-pnote,#L-prac,#L-memoS,footer,.legend{display:none!important}
+  .card{box-shadow:none!important;border:1px solid var(--line)} .ln,.kv .k,.sc,li{break-inside:avoid} .tr{max-height:none!important;overflow:visible!important} .moment{break-inside:avoid}
+  #L-tr,#L-bookL{display:block} .ln{display:flex!important} #L-printAll{display:block!important} *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+#L-printAll{display:none}
 .best{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .best .moment{gap:6px}
 .grow .lv{font-family:var(--display);font-size:1.5rem;font-weight:800;letter-spacing:-.3px;line-height:1.1}
@@ -230,7 +237,7 @@ li[data-m]{cursor:pointer} li[data-m]:hover{text-decoration:underline}
 
 <div class="wrap">
 <header>
-  <div class="brand"><span class="mark" aria-hidden="true">S</span><h1>스토리브릿지</h1><span class="tag">프로토타입 v2.7</span></div>
+  <div class="brand"><span class="mark" aria-hidden="true">S</span><h1>스토리브릿지</h1><span class="tag">프로토타입 v2.9</span><select id="uiLang" data-ko aria-label="화면 언어 / Language" style="width:auto;padding:4px 8px;font-size:.8rem;border-radius:999px"></select></div>
   <div class="row" id="who" hidden><span class="pill" id="whoPill"></span><button class="sm ghost" id="whoOut">나가기</button></div>
 </header>
 <section id="gate">
@@ -275,7 +282,7 @@ li[data-m]{cursor:pointer} li[data-m]:hover{text-decoration:underline}
         <div class="it"><div class="score num">67</div><div><b>2회차</b> · 10/9 15:30 · 21:10<br><span class="muted small">평균 185어절/분 · 고칠 순간 5개 · 발음 연습 3개</span></div><div class="row" style="gap:4px"><button class="lk" data-h="2">보기</button></div></div>
         <div class="it now"><div class="score num">?</div><div><b>3회차</b> · 오늘<br><span class="muted small">지난번 목표: 말 빠르기 170 이하 · 질문 뒤 3초 기다리기 · 마무리 문장 정하기</span></div><button class="primary sm" id="L-new">새 연습 시작</button></div>
       </div>
-      <div class="tbox"><p class="eyebrow">기록은 어디에 남나요</p><p class="small">예시 둘러보기에서는 연습이 저장되지 않아요. 입장 코드로 들어오면 리포트와 녹화가 서버(AWS 서울)에 저장되고, 같은 코드로 들어오면 다른 기기에서도 볼 수 있어요.</p></div>
+      <div class="tbox"><p class="eyebrow">기록은 어디에 남나요</p><p class="small">예시 둘러보기에서는 연습이 저장되지 않아요. 입장 코드로 들어오면 리포트와 녹화가 서버(AWS 서울)에 저장되고, 같은 코드로 들어오면 다른 기기에서도 볼 수 있어요. 녹화는 30일 뒤 자동으로 지워지고 점수와 피드백은 남아요.</p></div>
     </div>
     <div class="card stack">
       <p class="eyebrow">점수 추이</p>
@@ -335,6 +342,7 @@ li[data-m]{cursor:pointer} li[data-m]:hover{text-decoration:underline}
       </div>
       <div class="grid3">
         <div class="field"><span class="row" style="gap:6px">수업 대상 <button class="qbtn" id="L-ageHelp" aria-label="이 수업 대상에서 무엇을 평가하는지 보기" title="수업 대상별 평가 기준 견주어 보기">?</button></span><select id="L-age"><option>유치원 (5~7세)</option><option>초등 저학년 (1~2학년)</option><option>초등 중학년 (3~4학년)</option><option>초등 고학년 (5~6학년)</option><option>성인 (도서관 강연)</option></select></div>
+        <div class="field">강의 형태<select id="L-kind"><option value="class">실제 수업처럼 (듣는 사람이 있다고 생각하고)</option><option value="demo">전달 중심 시연 (듣는 사람 없이 내용만 전달)</option></select><span class="muted small" id="L-kindHint"></span></div>
         <div class="field">목표 시간<select id="L-len"><option value="5">5분</option><option value="10">10분</option><option value="15">15분</option><option value="20" selected>20분</option><option value="30">30분</option><option value="40">40분</option><option value="50">50분</option><option value="custom">직접 입력…</option></select><span class="row" id="L-lenBox" style="gap:6px;flex-wrap:nowrap" hidden><input type="number" id="L-lenN" min="1" max="120" step="1" inputmode="numeric" placeholder="예: 25" style="width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line-2);border-radius:var(--r3);padding:9px 12px" aria-label="목표 시간(분)"><span>분</span></span></div>
         <div class="field"><span class="row" style="gap:6px">강사 모국어 (선택) <button class="qbtn" id="L-langHelp" aria-label="강사 모국어를 고르면 무엇이 달라지는지 보기" title="고르면 무엇이 달라지나요?">?</button></span><select id="L-lang"><option value="">선택 안 함</option><option value="베트남어">베트남어</option><option value="중국어">중국어</option><option value="러시아어">러시아어</option><option value="우즈베크어">우즈베크어</option><option value="몽골어">몽골어</option><option value="일본어">일본어</option><option value="필리핀어 (타갈로그어)">필리핀어 (타갈로그어)</option><option value="태국어">태국어</option><option value="캄보디아어 (크메르어)">캄보디아어 (크메르어)</option><option value="인도네시아어">인도네시아어</option><option value="네팔어">네팔어</option><option value="아랍어">아랍어</option><option value="영어">영어</option><option value="그 밖의 언어">그 밖의 언어</option></select></div>
       </div>
@@ -383,7 +391,7 @@ li[data-m]{cursor:pointer} li[data-m]:hover{text-decoration:underline}
           <p class="eyebrow" id="L-rhead"></p>
           <div class="row" style="align-items:baseline;gap:14px"><span class="big num" id="L-total"></span><span class="muted">/ 100 <span class="pill ok" id="L-delta"></span></span></div>
           <p class="small" id="L-sum"></p>
-          <div class="row" style="margin-top:6px"><button class="sm ghost" id="L-cmp">2회차와 비교</button></div>
+          <div class="row" style="margin-top:6px"><button class="sm ghost" id="L-cmp">2회차와 비교</button><button class="sm" id="L-pdf">결과표 PDF로 저장</button><button class="sm" id="L-dl" hidden>내 녹화 내려받기</button></div>
         </div>
         <div>
           <div class="row between"><p class="eyebrow">항목별 점수</p><div class="legend"><span><i style="background:var(--sea)"></i>AI 평가</span><span id="L-lgself"><i style="background:var(--accent)"></i>내 자가평가</span><span id="L-lgprev" hidden><i style="background:var(--ink-2);opacity:.5;height:3px"></i>2회차</span></div></div>
@@ -399,6 +407,7 @@ li[data-m]{cursor:pointer} li[data-m]:hover{text-decoration:underline}
       <div class="grid2">
         <div class="stack" style="gap:6px"><div class="player" id="L-player"></div><p class="muted small" id="L-pnote"></p></div>
         <div class="moment" id="L-moment"></div>
+        <div id="L-printAll"></div>
       </div>
     </div>
 
@@ -412,6 +421,7 @@ li[data-m]{cursor:pointer} li[data-m]:hover{text-decoration:underline}
         <p class="eyebrow">말 빠르기 (분당 어절)</p>
         <div id="L-speed"></div>
         <div class="kv" id="L-kv"></div>
+        <div id="L-habits" hidden><p class="eyebrow" style="margin-top:6px">습관이 된 표현</p><ul class="small" id="L-habL" style="margin:0;padding-left:18px"></ul></div>
         <p class="eyebrow" style="margin-top:6px">내용 체크</p>
         <ul class="small" id="L-flow" style="margin:0;padding-left:18px">
         </ul>
@@ -451,7 +461,7 @@ li[data-m]{cursor:pointer} li[data-m]:hover{text-decoration:underline}
         </div>
         <div class="stack" style="gap:8px">
           <button class="primary" id="L-again">목표 저장하고 다시 연습하기</button>
-          <button id="L-pdf">리포트 PDF 저장</button>
+          <button id="L-pdf2">결과표 PDF로 저장</button>
           <button class="ghost" id="L-home">연습실로 돌아가기</button>
         </div>
       </div>
@@ -578,7 +588,7 @@ let BOOK=[
   {p:"11–12",x:"린이는 달님을 보며 방긋 웃었어요. 베트남에서도, 한국에서도, 달님은 하나예요.",t:1100,s:"warn",l:"빠짐",n:"마지막 문장을 끝까지 읽지 않았어요"},
 ];
 let HEAD={head:"3회차 · 오늘 · 『달님은 하나예요』 유치원용 20분 12초",total:73,delta:"지난번보다 +6",sum:"말 빠르기가 많이 좋아졌어요. 이번엔 <b>전설 설명 길이</b>와 <b>마무리</b>만 잡으면 80점대입니다."};
-let MET={bw:120,series:[198,174,162,166,188,160,152,164,170,166,160],kv:[["168","평균 어절/분 (2회차 185)"],["14회","군더더기 말 “어…”, “그…”"],["2.1초","질문 뒤 평균 기다림 (목표 3초)"]]};
+let MET={habits:[{p:"그래서",n:9,tip:"문장을 시작할 때마다 나와요. 절반은 빼고 바로 말해 보세요."},{p:"있었는데",n:5,tip:"‘~는데’로 문장을 길게 잇는 습관이에요. ‘있었어요.’로 한 번 끊어 보세요."}],bw:120,series:[198,174,162,166,188,160,152,164,170,166,160],kv:[["168","평균 어절/분 (2회차 185)"],["14회","군더더기 말 “어…”, “그…”"],["2.1초","질문 뒤 평균 기다림 (목표 3초)"]]};
 let FLOW=[{ok:true,text:"도입에서 아이들 경험 질문 → 책으로 연결",m:0},{ok:true,text:"책 6장면 중 5장면을 다룸 (전통놀이로 흐르지 않음)"},{ok:false,text:"꾸오이 전설 설명 2분 40초 → 1분 + 질문 2개로",m:4},{ok:false,text:"마무리 문장 없이 끝남 · 목표 시간 12초 초과",m:7}];
 let GOALS=[{b:"전설 부분 1분 안에.",d:"“달에는 누가 살까요?”로 시작해서 아이 대답을 듣고 이어 가기.",m:4},{b:"질문 뒤 3초 세기.",d:"속으로 ‘하나, 둘, 셋’ 하고 다음 말로."},{b:"마무리 문장 정하기.",d:"“베트남에서도 한국에서도 달님은 하나예요.” 를 마지막 말로 고정.",m:7},{b:"발음 3개 연습.",d:"친구들이랑 · 빙글빙글 · 환하게 를 위 발음 연습에서 3번씩.",m:2}];
 let REAL=false;
@@ -657,10 +667,10 @@ function renderTranscript(){
 }
 function renderScores(){
   const el=$("L-scores"); el.className="scores"+(cmpOn?" cmp":"");
-  el.innerHTML=CATS.map((c,i)=>{ const d=AI[i]-PREV[i]; return `<div class="sc"><span>${c}</span><div class="trk"><i style="width:${AI[i]}%"></i>${cmpOn?`<em style="width:${PREV[i]}%" title="2회차 ${PREV[i]}"></em>`:""}${SELF[i]==null?"":`<b style="left:${SELF[i]}%" title="자가평가 ${SELF[i]}"></b>`}</div><span class="v num">${AI[i]}${cmpOn?`<small class="d ${d>=0?"up":"dn"}">${d>=0?"+":""}${d}</small>`:""}</span></div>`; }).join("");
+  el.innerHTML=CATS.map((c,i)=>{ const d=AI[i]-PREV[i]; const ref=HEAD.kind==="demo"&&i===3; return `<div class="sc"${ref?' style="opacity:.6" title="전달 중심 시연이라 종합 점수에서 뺀 참고 점수예요"':""}><span>${c}${ref?" (참고)":""}</span><div class="trk"><i style="width:${AI[i]}%"></i>${cmpOn?`<em style="width:${PREV[i]}%" title="2회차 ${PREV[i]}"></em>`:""}${SELF[i]==null?"":`<b style="left:${SELF[i]}%" title="자가평가 ${SELF[i]}"></b>`}</div><span class="v num">${AI[i]}${cmpOn?`<small class="d ${d>=0?"up":"dn"}">${d>=0?"+":""}${d}</small>`:""}</span></div>`; }).join("");
   $("L-lgprev").hidden=!cmpOn;
-  const done=CATS.map((_,i)=>i).filter(i=>SELF[i]!=null); $("L-lgself").hidden=!done.length;
-  if(!done.length){ const lo=AI.indexOf(Math.min(...AI)); $("L-gap").innerHTML=`<b>가장 먼저 볼 항목: ${CATS[lo]}</b> · ${AI[lo]}점. ${GAPS[lo]||""} <span class="muted">다음에는 분석 전에 스스로 점수를 매겨 보세요. 내 느낌과 얼마나 다른지 보여 드려요.</span>`; return; }
+  const done=CATS.map((_,i)=>i).filter(i=>SELF[i]!=null&&!(HEAD.kind==="demo"&&i===3)); $("L-lgself").hidden=!done.length;
+  if(!done.length){ const cand=AI.map((v,i)=>HEAD.kind==="demo"&&i===3?101:v), lo=cand.indexOf(Math.min(...cand)); $("L-gap").innerHTML=`<b>가장 먼저 볼 항목: ${CATS[lo]}</b> · ${AI[lo]}점. ${GAPS[lo]||""} <span class="muted">다음에는 분석 전에 스스로 점수를 매겨 보세요. 내 느낌과 얼마나 다른지 보여 드려요.</span>`; return; }
   let gi=done[0]; done.forEach(i=>{ if(Math.abs(SELF[i]-AI[i])>Math.abs(SELF[gi]-AI[gi])) gi=i; });
   const gap=SELF[gi]-AI[gi];
   $("L-gap").innerHTML=Math.abs(gap)<8
@@ -772,21 +782,35 @@ function renderBook(){
   if(REAL&&!BOOK.length){ $("L-bookT").textContent=!name?"책 없이 한 연습이에요. 다음에 책을 고르면 강의에서 한 말을 책 문장과 맞춰 봐요.":HEAD.bookNoText?`${name} · 책 본문을 읽을 수 없어 맞춰 보지 못했어요.`:`${name} · 강의와 겹치는 장면을 찾지 못했어요.`; $("L-bookL").innerHTML=""; $("L-bookL").hidden=true; return; }
   $("L-bookL").hidden=false;
   $("L-bookT").textContent=`${name} · ${BOOK.length}장면 중 ${n}장면을 다뤘어요`+(REAL?"":" (예시)");
-  $("L-bookL").innerHTML=BOOK.map((b,i)=>`<button class="ln ${b.s==="ok"?"good":"fix"}" data-i="${i}"><span class="t num">${b.p}쪽</span><span class="x">${b.x}${b.n&&b.l!=="빠짐"?`<small>${b.n}</small>`:""}</span><span class="pill ${b.s}">${b.l}${b.t==null?"":" · "+fmt(b.t)}</span></button>`).join("");
+  $("L-bookL").innerHTML=BOOK.map((b,i)=>`<button class="ln ${b.s==="ok"?"good":b.l==="빠짐"?"":"fix"}" data-i="${i}"><span class="t num">${b.p}쪽</span><span class="x">${b.x}${b.n&&b.l!=="빠짐"?`<small>${b.n}</small>`:""}</span><span class="pill ${b.l==="빠짐"?"":b.s}">${b.l==="빠짐"?"이번엔 안 다룸":b.l}${b.t==null?"":" · "+fmt(b.t)}</span></button>`).join("");
   $("L-bookL").querySelectorAll(".ln").forEach(el=>el.onclick=()=>{ const t=BOOK[+el.dataset.i].t; if(t!=null) goTime(t); });
 }
 /* 리포트 머리 · 말 빠르기 · 내용 체크 · 다음 목표 */
 function bindM(root){ root.querySelectorAll("li[data-m]").forEach(li=>{ li.tabIndex=0; li.setAttribute("role","button"); li.title="영상에서 이 순간 보기"; const go=()=>selectMoment(+li.dataset.m,true); li.onclick=go; li.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); go(); } }; }); }
 function renderHead(){
   $("L-rhead").textContent=HEAD.head; $("L-total").textContent=HEAD.total; $("L-delta").hidden=!HEAD.delta; $("L-delta").textContent=HEAD.delta||""; $("L-sum").innerHTML=HEAD.sum;
-  $("L-cmp").hidden=REAL; $("L-goalH").textContent=REAL?"다음 연습 목표":"다음 연습 목표 · 4회차";
+  $("L-cmp").hidden=REAL; $("L-dl").hidden=!(lecMedia&&(lecMedia.file||(CUR&&CUR.hasVideo))); $("L-goalH").textContent=REAL?"다음 연습 목표":"다음 연습 목표 · 4회차";
   const X=k=>34+(MET.series.length>1?k/(MET.series.length-1):.5)*276, Y=w=>Math.max(6,Math.min(100,100-(w-100)*0.686));
   const hi=MET.series.indexOf(Math.max(...MET.series));
   $("L-speed").innerHTML=`<svg class="chart" viewBox="0 0 320 120" style="width:100%;height:auto" aria-label="시간대별 말 빠르기. 적정 범위 130~170 어절/분"><rect x="34" y="52" width="276" height="27" fill="var(--ok-soft)"/><text x="38" y="50">적정 130~170</text><line x1="34" y1="100" x2="310" y2="100" stroke="var(--line)"/><text x="2" y="10">240</text><text x="2" y="55">170</text><text x="2" y="104">100</text><polyline fill="none" stroke="var(--sea)" stroke-width="2" points="${MET.series.map((w,k)=>X(k).toFixed(0)+","+Y(w).toFixed(0)).join(" ")}"/>${MET.series.length===1?`<circle cx="${X(0).toFixed(0)}" cy="${Y(MET.series[0]).toFixed(0)}" r="3.5" fill="var(--sea)"/>`:""}${MET.series[hi]>170?`<circle cx="${X(hi).toFixed(0)}" cy="${Y(MET.series[hi]).toFixed(0)}" r="3.5" fill="var(--warn)"/>`:""}<text x="34" y="114">0:00</text><text x="286" y="114">${fmt(DUR)}</text></svg>`;
   $("L-kv").innerHTML=MET.kv.map(k=>`<div class="k"><div class="v num">${k[0]}</div><div class="l">${k[1]}</div></div>`).join("");
+  const hb=MET.habits||[]; $("L-habits").hidden=!hb.length; $("L-habL").innerHTML=hb.map(h=>`<li><b data-ko>‘${h.p}’</b> <span class="num">${h.n}번</span> · ${h.tip}</li>`).join("");
   $("L-flow").innerHTML=FLOW.map(f=>`<li ${f.m!=null?`data-m="${f.m}"`:""}><span class="pill ${f.ok?"ok":"warn"}">${f.ok?"좋아요":"고쳐요"}</span> ${f.text}</li>`).join(""); bindM($("L-flow"));
   $("L-goals").innerHTML=GOALS.map(g=>`<li ${g.m!=null?`data-m="${g.m}"`:""}><b>${g.b}</b> ${g.d}</li>`).join(""); bindM($("L-goals"));
 }
+/* 결과표 PDF: 브라우저 인쇄로 저장한다. 인쇄할 때는 잘한 순간·고칠 순간을 모두 펼쳐 보여 준다 */
+$("L-pdf").onclick=()=>{
+  $("L-printAll").innerHTML=MOMENTS.filter((_,i)=>i!==curM).map(m=>`<div class="moment ${m.type}" style="margin-top:8px"><strong class="num">${fmt(m.t)} · ${m.title} <span class="pill ${m.type==="good"?"ok":"warn"}">${m.type==="good"?"잘한 순간":"고치면 좋아요"}</span></strong>${m.q?`<div class="q">${m.q}</div>`:""}<p class="small">${m.fb}</p>${m.say?`<div class="say"><span class="eyebrow">이렇게 말해 보세요</span><br>${m.say}</div>`:""}</div>`).join("");
+  const t=document.title; document.title="스토리브릿지 결과표 "+(HEAD.head||"").replace(/[\\/:*?"<>|]/g," "); toast("인쇄 창에서 ‘PDF로 저장’을 고르세요");
+  setTimeout(()=>{ window.print(); document.title=t; },300);
+};
+/* 내 녹화 내려받기: 이 브라우저에 있으면 그대로, 서버에만 있으면 내려받기용 주소를 받아 온다 */
+$("L-dl").onclick=async()=>{
+  const ext=((lecMedia&&lecMedia.name||"").match(/\.(\w{2,4})$/)||[])[1]||(lecMedia&&lecMedia.kind==="audio"?"webm":"webm"), name=`storybridge-${CUR?sessNo(CUR)+"th-":""}${CUR?CUR.id:Date.now()}.${ext}`;
+  try{ let url=lecMedia&&lecMedia.file?lecMedia.url:null; if(!url&&CUR&&useServerStore()) url=(await sApi("video",{id:CUR.id,dl:name})).url; if(!url) throw new Error("녹화가 없어요");
+    const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); toast("녹화를 내려받는 중이에요"); }
+  catch(e){ toast("내려받지 못했어요: "+e.message); }
+};
 $("L-bookOpen").onclick=()=>{ if(bookFile) window.open(bookFile.url,"_blank"); };
 $("L-bookBtn").onclick=()=>$("L-bookFile").click();
 function loadPdfJs(){ return window._pdfjs||(window._pdfjs=new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"; sc.onload=()=>{ pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"; res(pdfjsLib); }; sc.onerror=()=>{ window._pdfjs=null; rej(new Error("PDF 읽기 도구를 불러오지 못했어요")); }; document.head.appendChild(sc); })); }
@@ -881,7 +905,7 @@ $("L-back2").onclick=()=>{ realRun++; if(jobCtl) jobCtl.cancel(); clearInterval(
 $("L-go4").onclick=()=>{ setStep("L",4,4); cmpOn=false; $("L-cmp").textContent="2회차와 비교"; curM=0; curT=MOMENTS[0].t; renderReport(); };
 $("L-cmp").onclick=()=>{ cmpOn=!cmpOn; $("L-cmp").textContent=cmpOn?"비교 끄기":"2회차와 비교"; renderScores(); toast(cmpOn?"2회차 점수를 회색 선으로, 변화를 숫자로 표시했어요":"비교를 닫았어요"); };
 $("L-again").onclick=()=>{ stopRec(); stopPlay(); setSelf(MODE==="demo"?SELF_DEMO:null); toast(`다음 연습 목표 ${GOALS.length}개를 저장했어요`); $("L-rec").textContent="● 녹화 시작하기"; $("L-recInfo").textContent="카메라와 마이크로 바로 녹화 · 최대 30분"; setStep("L",2,4); $("L-ready").hidden=true; $("L-go3").disabled=true; lf.value=""; clearMedia(); demoReady(); };
-$("L-pdf").onclick=()=>toast("프로토타입에서는 파일 저장이 동작하지 않습니다. MVP에서 구현 예정");
+$("L-pdf2").onclick=()=>$("L-pdf").click();
 $("L-home").onclick=async()=>{ stopRec(); stopPlay(); clearTimeout(memoT); await saveMemo(); if(MODE==="real") renderMyHist(); setStep("L",1,4); };
 
 
@@ -1019,23 +1043,24 @@ function sessNo(x){ const asc=SESS.slice().sort((a,b)=>a.id-b.id); return x.n||a
 function nextNo(){ return SESS.reduce((m,x)=>Math.max(m,sessNo(x)),0)+1; }
 async function renderMyHist(){
   const box=$("L-myHist"); let failed=false; try{ SESS=await storeAll(); }catch(e){ SESS=[]; failed=true; }
-  $("R-store").textContent=useServerStore()?(failed?"연습 기록을 불러오지 못했어요. 잠시 뒤 새로 고쳐 주세요.":`리포트와 녹화는 서버(AWS 서울)에 저장돼요. 같은 입장 코드(${SERVER.codeVal})로 들어오면 다른 기기에서도 볼 수 있어요. ‘지우기’를 누르면 서버에서도 지워집니다.`):"리포트와 녹화는 이 브라우저에만 저장돼요. 최근 10개까지 남기고, 다른 기기나 브라우저에서는 보이지 않아요.";
+  $("R-store").textContent=useServerStore()?(failed?"연습 기록을 불러오지 못했어요. 잠시 뒤 새로 고쳐 주세요.":`리포트와 녹화는 서버(AWS 서울)에 저장돼요. 같은 입장 코드(${SERVER.codeVal})로 들어오면 다른 기기에서도 볼 수 있어요. 녹화는 올린 날부터 30일 뒤 자동으로 지워지고, 점수와 피드백은 남아요. 필요한 녹화는 리포트의 ‘내 녹화 내려받기’로 받아 두세요. 녹화는 다른 강사나 외부에 공개하지 않고, 분석할 때만 소리와 화면 장면 몇 장을 AI 분석 서비스(OpenAI)에 보냅니다. ‘지우기’를 누르면 서버에서도 바로 지워집니다.`):"리포트와 녹화는 이 브라우저에만 저장돼요. 최근 10개까지 남기고, 다른 기기나 브라우저에서는 보이지 않아요.";
   const asc=SESS.slice().sort((a,b)=>a.id-b.id), last=asc[asc.length-1], old=legacyHist().filter(o=>!SESS.some(x=>x.d===o.d));
   const wpm=x=>parseInt(x.data&&x.data.MET&&x.data.MET.kv[0][0])||0, nFix=x=>((x.data&&x.data.MOMENTS)||[]).filter(m=>m.type==="fix").length, nW=x=>((x.data&&x.data.WORDS)||[]).length;
   $("R-title").textContent=asc.length?`지금까지 ${asc.length}번 연습했어요`:"첫 모의 강의를 녹화해 보세요";
   $("R-sub").textContent="모의 강의를 녹화하면 AI가 전달력·발음·내용을 항목별로 평가하고, 화면에서 시선·표정·몸짓도 살펴봐요.";
   box.innerHTML=old.map(x=>`<div class="it"><div class="score num">${+x.total||0}</div><div><b>이전 기록</b> · ${esc(x.d)} · ${fmt(+x.dur||0)}<br><span class="muted small">리포트 저장 기능이 생기기 전 연습이라 점수만 남아 있어요</span></div><span></span></div>`).join("")
-    +asc.map(x=>`<div class="it"><div class="score num">${+x.total||0}</div><div><b>${sessNo(x)}회차</b> · ${esc(x.d)} · ${fmt(+x.dur||0)}${x.blob||x.hasVideo?"":" · 녹화 없음"}<br><span class="muted small">평균 ${wpm(x)}어절/분 · 고칠 순간 ${nFix(x)}개 · 발음 연습 ${nW(x)}개</span></div><div class="row" style="gap:4px"><button class="lk" data-open="${x.id}">보기</button><button class="lk ghost" data-del="${x.id}" aria-label="이 기록 지우기">지우기</button></div></div>`).join("")
+    +asc.map(x=>`<div class="it"><div class="score num">${+x.total||0}</div><div><b>${sessNo(x)}회차</b> · ${esc(x.d)} · ${fmt(+x.dur||0)}${x.blob||x.hasVideo?"":(Date.now()-x.id>30*864e5?" · 녹화는 30일이 지나 지워졌어요":" · 녹화 없음")}<br><span class="muted small">평균 ${wpm(x)}어절/분 · 고칠 순간 ${nFix(x)}개 · 발음 연습 ${nW(x)}개</span></div><div class="row" style="gap:4px"><button class="lk" data-open="${x.id}">보기</button><button class="lk ghost" data-del="${x.id}" aria-label="이 기록 지우기">지우기</button></div></div>`).join("")
     +`<div class="it now"><div class="score num">?</div><div><b>${nextNo()}회차</b> · 오늘<br><span class="muted small">${last&&last.data.GOALS&&last.data.GOALS.length?"지난번 목표: "+last.data.GOALS.slice(0,3).map(g=>String(g.b).replace(/[.。]\s*$/,"")).join(" · "):"녹화 → AI 분석 → 피드백 리포트 · 3~20분 강의를 권해요"}</span></div><button class="primary sm" id="L-new2">새 연습 시작</button></div>`;
   $("L-new2").onclick=()=>$("L-new").click();
   box.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openSession(+b.dataset.open));
   box.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="정말 지울까요?"; setTimeout(()=>{ if(b.isConnected){ b.dataset.sure=""; b.textContent="지우기"; } },3000); return; } try{ await storeDel(+b.dataset.del); toast("기록을 지웠어요"); }catch(e){ toast("지우지 못했어요: "+e.message); } if(MODE==="real") renderMyHist(); });
   /* 오른쪽: 점수 추이 · 변화 · 코치 메모 */
-  const pts=asc.slice(-8), X=k=>pts.length>1?40+k*(150/(pts.length-1)):115, Y=v=>Math.max(6,Math.min(60,60-(v-50)/40*50));
-  const chart=pts.length?`<svg class="chart spark" viewBox="0 0 220 70" preserveAspectRatio="none" aria-label="회차별 종합 점수: ${pts.map(x=>x.total).join(", ")}"><line x1="20" y1="60" x2="210" y2="60" stroke="var(--line)"/><line x1="20" y1="10" x2="210" y2="10" stroke="var(--line)" stroke-dasharray="3 3"/><text x="2" y="13">90</text><text x="2" y="63">50</text>${pts.length>1?`<polyline points="${pts.map((x,k)=>X(k).toFixed(0)+","+Y(+x.total).toFixed(0)).join(" ")}" fill="none" stroke="var(--sea)" stroke-width="2"/>`:""}${pts.map((x,k)=>`<circle cx="${X(k).toFixed(0)}" cy="${Y(+x.total).toFixed(0)}" r="3" fill="var(--${k===pts.length-1?"accent":"sea"})"/><text x="${(X(k)-7).toFixed(0)}" y="69">${sessNo(x)}회</text>`).join("")}</svg>`:'<p class="muted small">연습을 하면 여기에 점수 변화가 그려져요.</p>';
+  const pts=asc, lab=Math.ceil(pts.length/8), X=k=>pts.length>1?40+k*(150/(pts.length-1)):115, Y=v=>Math.max(6,Math.min(60,60-(v-50)/40*50));
+  const chart=pts.length?`<svg class="chart spark" viewBox="0 0 220 70" preserveAspectRatio="none" aria-label="회차별 종합 점수: ${pts.map(x=>x.total).join(", ")}"><line x1="20" y1="60" x2="210" y2="60" stroke="var(--line)"/><line x1="20" y1="10" x2="210" y2="10" stroke="var(--line)" stroke-dasharray="3 3"/><text x="2" y="13">90</text><text x="2" y="63">50</text>${pts.length>1?`<polyline points="${pts.map((x,k)=>X(k).toFixed(0)+","+Y(+x.total).toFixed(0)).join(" ")}" fill="none" stroke="var(--sea)" stroke-width="2"/>`:""}${pts.map((x,k)=>`<circle cx="${X(k).toFixed(0)}" cy="${Y(+x.total).toFixed(0)}" r="${pts.length>20?2:3}" fill="var(--${k===pts.length-1?"accent":"sea"})"/>${k%lab===0||k===pts.length-1?`<text x="${(X(k)-7).toFixed(0)}" y="69">${sessNo(x)}회</text>`:""}`).join("")}</svg>`:'<p class="muted small">연습을 하면 여기에 점수 변화가 그려져요.</p>';
   const prev=asc[asc.length-2], ch=(f)=>prev?`${f(prev)}→${f(last)}`:String(f(last));
   $("R-side").innerHTML=`<p class="eyebrow">점수 추이</p>${chart}`
     +(last?`<div class="kv"><div class="k"><div class="v num">${ch(nW)}</div><div class="l">발음 연습 낱말${prev?` (${sessNo(prev)}회→${sessNo(last)}회)`:""}</div></div><div class="k"><div class="v num">${ch(wpm)}</div><div class="l">분당 어절 (적정 130~170)</div></div></div>`:"")
+    +(asc.length>1?`<div class="tbox grow"><p class="eyebrow">항목별 변화 (첫 연습 → 최근)</p><ul>${CATS.map((c,i)=>{ const a=+((asc[0].data||{}).AI||[])[i]||0, b=+((last.data||{}).AI||[])[i]||0; return `<li><span>${c}</span><b class="num">${a} → ${b} <span style="color:var(--${b>=a?"ok":"warn"})">${b>=a?"+":""}${b-a}</span></b></li>`; }).join("")}</ul></div>`:"")
     +`<div id="R-grow"></div><div class="tbox"><p class="eyebrow">AI가 본 연습 흐름</p><div class="small" id="R-trend"></div></div>`;
   renderTrend(asc);
   $("R-grow").innerHTML=growthHTML(asc,0);
@@ -1115,7 +1140,8 @@ function computeMetrics(segs,targetMin){
   const low=lp.filter(x=>x.avg_logprob<-0.6).sort((a,b)=>a.avg_logprob-b.avg_logprob).slice(0,5);
   return {dur,total,wpm,fillers,questions,wait,series,bw,clarity,low,targetMin,over:Math.round(dur-targetMin*60)};
 }
-const EVAL_SCHEMA={type:"object",additionalProperties:false,required:["summary","scores","moments","flow","goals","words","book","visual","memo"],properties:{
+const EVAL_SCHEMA={type:"object",additionalProperties:false,required:["summary","scores","moments","flow","goals","words","book","visual","memo","habits"],properties:{
+  habits:{type:"array",items:{type:"object",additionalProperties:false,required:["phrase","count","tip"],properties:{phrase:{type:"string"},count:{type:"integer"},tip:{type:"string"}}}},
   visual:{type:"array",items:{type:"object",additionalProperties:false,required:["t","ok","note"],properties:{t:{type:"number"},ok:{type:"boolean"},note:{type:"string"}}}},
   memo:{type:"string"},
   summary:{type:"string"},
@@ -1133,13 +1159,15 @@ summary: 가장 좋아진 점 하나와 다음에 잡을 것 한두 가지를 �
 moments: 3~7개, 잘한 순간과 고칠 순간을 섞어서. say는 고칠 순간이면 '이렇게 말해 보세요' 예시 문장, 잘한 순간이면 빈 문자열.
 flow: 도입·전개·정리를 중심으로 내용 체크 3~4개. goals: 다음 연습 목표 3~4개(title은 짧은 명령형, detail은 방법 한 문장).
 words: 발음 연습할 낱말 3~5개. 받아쓰기에 실제로 나온 낱말 가운데, 인식이흐렸던구간에 있거나 한국어를 배우는 사람이 흔히 어려워하는 소리(ㄹ·ㅇ 받침, ㅎ, ㅓ/ㅗ, 된소리)가 든 것으로 고른다. word는 조사까지 붙은 한 어절, t는 그 낱말이 나온 시간, tip은 또렷하게 말하는 방법 한 문장(실제로 틀렸다고 단정하지 않는다), sentence는 그 낱말이 든 짧은 연습 문장. 받아쓰기가 너무 짧으면 빈 배열.
+강의형태가 ‘전달 중심 시연’이면 듣는 사람이 없는 자리에서 내용을 전하는 연습이다. 실제로 주고받는 대답이 없는 것은 당연하므로 그것을 이유로 감점하거나 고칠 순간·목표로 삼지 않는다. ‘상호작용’ 점수는 종합 점수에서 빼는 참고 점수이며, 듣는 사람에게 말을 거는 표현(질문, 따라 해 보자는 말, 반응을 기다리는 쉼)이 있었는지만 보고 이유에 ‘시연이라 참고로만 봤어요’라고 밝힌다.
 수업대상이 성인이면 ‘아이들’이 아니라 듣는 사람(청중)을 기준으로 보고, 피드백에도 ‘아이들’이라고 쓰지 않는다.
 수업대상별기준: 프뢰벨이 제공한 자료를 바탕으로 정리한, 이 수업 대상에서 항목마다 보는 기준이다. 점수와 이유는 이 기준에 비추어 매긴다.
 강사모국어가 있으면: 수업 중에 그 언어의 인사말·낱말을 소개하는 것은 이 수업의 장점이므로 감점하지 않고, 아이들이 따라 하게 했다면 잘한 순간으로 본다(받아쓰기에는 한글로 비슷하게 적혀 있을 수 있다). words의 tip은 그 언어를 쓰는 사람이 한국어에서 흔히 어려워하는 소리를 고려해 쓴다.
 visual: 화면 사진([N초 화면])이 함께 오면, 수업 전달과 관련해 눈에 보이는 것만 3~5개 적는다. 시선(카메라·아이들 쪽을 보는지, 책이나 원고만 보는지), 표정, 손짓·몸짓, 책이나 실물을 화면에 보여 주는지, 화면 안에서의 위치. t는 그 사진의 초, ok는 잘하고 있으면 true, note는 한 문장. 외모·옷차림·나이·피부색·배경에 있는 물건은 말하지 않는다. 사진에 사람이 보이지 않으면 그 사실을 한 개만 적는다. 사진이 없으면 빈 배열.
 memo: 강사 본인이 연습 일지에 남길 메모 초안. ‘~했다’, ‘다음에는 ~하기’처럼 1인칭 메모 말투로 2~3문장. 잘된 것 하나와 다음에 해 볼 것 한두 가지.
-book: 책본문이 있으면 책의 장면(쪽)마다 하나씩 최대 12개. page는 쪽 번호, text는 책 문장 그대로(길면 앞 60자), status는 읽음(거의 그대로 읽음)·풀어 말함(자기 말로 전함)·길어짐(책보다 설명이 훨씬 길어짐)·빠짐(다루지 않음), t는 그 장면을 말한 시간(빠짐이면 0), note는 한 문장. 책본문이 없으면 빈 배열.`;
-  const rb=rubricFor($("L-age").value), usr=JSON.stringify({수업대상:$("L-age").value,수업대상별기준:Object.fromEntries(CATS.map((c,i)=>[c,rb[i]])),목표시간_분:met.targetMin,강사모국어:$("L-lang").value||"(선택 안 함)",
+book: 책본문이 있으면 책의 장면(쪽)마다 하나씩 최대 12개. page는 쪽 번호, text는 책 문장 그대로(길면 앞 60자), status는 읽음(거의 그대로 읽음)·풀어 말함(자기 말로 전함)·길어짐(책보다 설명이 훨씬 길어짐)·빠짐(다루지 않음), t는 그 장면을 말한 시간(빠짐이면 0), note는 한 문장. 책본문이 없으면 빈 배열. 책의 모든 쪽을 다룰 필요는 없다. 시간과 대상에 맞춰 장면을 골라 다루는 것은 정상이므로 ‘빠짐’은 감점 사유가 아니고, 점수 이유·고칠 순간·내용 체크·목표에서 장면을 빠뜨렸다고 지적하지 않는다. 빠짐의 note는 평가 없이 ‘이번에는 다루지 않았어요’ 정도로만 쓴다.
+habits: 강사가 습관처럼 되풀이하는 문장 표현(말버릇) 0~4개. ‘어’, ‘음’ 같은 군더더기 소리가 아니라 낱말·말끝이다. 예: 문장을 늘 ‘그래서’로 시작하기, ‘이제’, ‘약간’, ‘알겠죠?’를 되풀이하기, 말끝을 늘 ‘~거든요’, ‘~는 거예요’로 맺기. phrase는 받아쓰기에 실제로 있는 글자 그대로(물결표·따옴표 없이), count는 받아쓰기에서 센 횟수, tip은 줄이거나 바꿔 말하는 방법 한 문장. 세 번 넘게 나온 것만 넣고, 없으면 빈 배열. 틀린 것이 아니라 줄이면 더 또렷해지는 습관으로 말한다.`;
+  const rb=rubricFor($("L-age").value), usr=JSON.stringify({수업대상:$("L-age").value,수업대상별기준:Object.fromEntries(CATS.map((c,i)=>[c,rb[i]])),강의형태:$("L-kind").value==="demo"?"전달 중심 시연 (듣는 사람 없이 내용만 전달)":"실제 수업처럼",목표시간_분:met.targetMin,강사모국어:$("L-lang").value||"(선택 안 함)",
     지표:{전체길이_초:Math.round(met.dur),평균어절_분:met.wpm,군더더기말_회:met.fillers,질문수:met.questions,질문뒤평균기다림_초:met.wait==null?null:+met.wait.toFixed(1),인식신뢰도추정_0_100:met.clarity},
     인식이흐렸던구간:met.low.map(x=>`[${Math.round(x.start)}초] ${x.text}`),
     책제목:theBook()?theBook().name:"(책 없이 연습)",책본문:theBook()&&theBook().text?theBook().text:"(없음)",
@@ -1157,12 +1185,13 @@ function applyResult(segs,met,ev,dur){
   const sc=CATS.map(c=>(ev.scores||[]).find(x=>x.item===c)||{score:0,reason:""});
   const ai=sc.map(x=>Math.max(0,Math.min(100,Math.round(+x.score||0))));
   const all=segs.map(x=>x.text).join(" ");
-  const no=nextNo(), prevS=SESS.slice().sort((a,b)=>b.id-a.id)[0], tot=Math.round(ai.reduce((a,b)=>a+b,0)/ai.length);
+  const no=nextNo(), prevS=SESS.slice().sort((a,b)=>b.id-a.id)[0], kind=$("L-kind").value==="demo"?"demo":"class", cnt=ai.filter((_,i)=>!(kind==="demo"&&i===3)), tot=Math.round(cnt.reduce((a,b)=>a+b,0)/cnt.length);
   const words=(ev.words||[]).filter(w=>w.word&&w.word.trim()).slice(0,5).map(w=>{ const p=w.word.trim(), t=snap(w.t); return {w:esc(p),plain:p,n:Math.max(1,all.split(p).length-1),t,tip:esc(w.tip),sent:esc(w.sentence),plainSent:w.sentence,heard:"",ctx:(tr.find(l=>l.t===t)||tr[0]).x}; });
-  const bk=theBook(), book=bk&&bk.text?(ev.book||[]).slice(0,12).map(b=>({p:esc(b.page).replace(/쪽$/,""),x:esc(b.text),t:b.status==="빠짐"?null:snap(b.t),s:b.status==="읽음"||b.status==="풀어 말함"?"ok":"warn",l:b.status,n:esc(b.note)})):[];
+  const bk=theBook(), book=bk&&bk.text?(ev.book||[]).slice(0,12).map(b=>({p:esc(b.page).replace(/쪽$/,""),x:esc(b.text),t:b.status==="빠짐"?null:snap(b.t),s:b.status==="읽음"||b.status==="풀어 말함"?"ok":b.status==="빠짐"?"skip":"warn",l:b.status,n:esc(b.note)})):[];
   loadData({AI:ai,GAPS:sc.map(x=>esc(x.reason)),DUR:D,MOMENTS:moments,TR:tr,WORDS:words,BOOK:book,
-    HEAD:{head:`${no}회차 · 오늘 · 모의 강의 ${fmt(D)}`,total:tot,aud:$("L-age").value,book:bk?esc(bk.name):"",bookNoText:!!(bk&&!bk.text),memoDraft:String(ev.memo||""),shots:ev._shots||0,visNote:ev._visFail?"이번에는 화면 장면을 분석하지 못해 소리만으로 평가했어요.":(ev._shots?"":(lecMedia.kind==="audio"?"소리만 녹음한 연습이라 화면은 보지 못했어요.":"")),delta:prevS?`지난번보다 ${tot-prevS.total>=0?"+":""}${tot-prevS.total}`:"",sum:esc(ev.summary)},
-    MET:{bw:met.bw,series:met.series,kv:[[String(met.wpm),"평균 어절/분 (적정 130~170)"],[met.fillers+"회","군더더기 말 “어…”, “음…”"],[met.wait==null?"–":met.wait.toFixed(1)+"초","질문 뒤 평균 기다림 (목표 3초)"]]},
+    HEAD:{head:`${no}회차 · 오늘 · 모의 강의 ${fmt(D)}`,total:tot,kind,aud:$("L-age").value,book:bk?esc(bk.name):"",bookNoText:!!(bk&&!bk.text),memoDraft:String(ev.memo||""),shots:ev._shots||0,visNote:ev._visFail?"이번에는 화면 장면을 분석하지 못해 소리만으로 평가했어요.":(ev._shots?"":(lecMedia.kind==="audio"?"소리만 녹음한 연습이라 화면은 보지 못했어요.":"")),delta:prevS?`지난번보다 ${tot-prevS.total>=0?"+":""}${tot-prevS.total}`:"",sum:esc(ev.summary)},
+    MET:{bw:met.bw,series:met.series,kv:[[String(met.wpm),"평균 어절/분 (적정 130~170)"],[met.fillers+"회","군더더기 말 “어…”, “음…”"],[met.wait==null?"–":met.wait.toFixed(1)+"초","질문 뒤 평균 기다림 (목표 3초)"]],
+      habits:(ev.habits||[]).map(h=>{ const p=String(h.phrase||"").replace(/[~∼‘’“”"'.…\s]/g,""); return {p,n:p.length>1?all.replace(/\s/g,"").split(p).length-1:0,tip:esc(h.tip)}; }).filter(h=>h.n>=3).slice(0,4).map(h=>({p:esc(h.p),n:h.n,tip:h.tip}))},
     VIS:(ev.visual||[]).slice(0,6).map(v=>({t:snap(v.t),ok:!!v.ok,note:esc(v.note)})),FLOW:(ev.flow||[]).map(f=>({ok:!!f.ok,text:esc(f.text)})),GOALS:(ev.goals||[]).map(g=>({b:esc(g.title),d:esc(g.detail)}))},true);
   const n=new Date();
   CUR={id:n.getTime(),n:no,d:`${n.getMonth()+1}/${n.getDate()} ${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")}`,total:HEAD.total,dur:D,sum:String(ev.summary||""),
@@ -1200,6 +1229,67 @@ async function runReal(){
 const serverChecked=checkServer();
 serverChecked.then(async()=>{ if(MODE!=="gate") return; if(!SERVER.up){ gmsg("지금은 분석 서버에 연결할 수 없어요. 예시 둘러보기는 할 수 있어요."); return; }
   if(SERVER.codeVal||!SERVER.code){ if(!SERVER.code) return; const r=await verifyCode(SERVER.codeVal); if(MODE!=="gate") return; if(r==="ok") setMode("real"); else if(r==="bad"){ SERVER.codeVal=""; try{ localStorage.removeItem("sb-code"); }catch(e){} } } });
+
+/* 화면 언어: 화면의 한국어 글자를 고른 언어로 바꿔 보여 준다(자동 번역).
+   강의에서 한 말, 책 본문, 따라 말할 문장은 한국어 그대로 둔다. 자주 나오는 글자는 i18n/<언어>.json에 미리 번역해 두고,
+   리포트처럼 그때그때 생기는 글자는 입장 코드로 들어왔을 때만 분석 서버에 번역을 맡겨 이 브라우저에 기억한다 */
+const UI_LANGS=[["ko","한국어"],["vi","Tiếng Việt"],["zh","中文"],["en","English"],["ru","Русский"],["uz","Oʻzbekcha"],["mn","Монгол"],["ja","日本語"],["tl","Filipino"],["th","ไทย"],["km","ខ្មែរ"],["id","Bahasa Indonesia"],["ne","नेपाली"],["ar","العربية"]];
+const UI_NAME={vi:"Vietnamese",zh:"Simplified Chinese",en:"English",ru:"Russian",uz:"Uzbek (Latin script)",mn:"Mongolian (Cyrillic script)",ja:"Japanese",tl:"Filipino (Tagalog)",th:"Thai",km:"Khmer",id:"Indonesian",ne:"Nepali",ar:"Arabic"};
+const I18N={lang:"ko",dict:{},extra:{},orig:new WeakMap(),done:new WeakMap(),attr:new WeakMap(),rich:new WeakMap(),queue:new Set(),miss:new Set(),busy:false,seen:null,t:null,code:""};
+const I18N_SKIP="[data-ko],script,style,textarea,.q,.ln .x,#L-liveL,#L-player", I18N_PSKIP=".say,#L-words span[data-i],.pv .v,#L-prac strong,.pv .small:not(.muted)", I18N_ATTR=["placeholder","title","aria-label"];
+const i18nSys=l=>`You translate the Korean interface text of a web app into ${UI_NAME[l]}. The app helps immigrant women instructors in Korea rehearse a children's lecture: they record a practice lecture and an AI coach gives feedback on delivery, Korean pronunciation, content, interaction and timing.
+Rules: Translate each item naturally and briefly, in a warm polite tone, as interface text. Keep placeholders such as {0} {1} exactly. Keep HTML tags such as <b></b> and <strong></strong> around the corresponding words, and keep HTML entities. Keep symbols (▶ ● ■ ✓ ! · → ‹ ›) and line structure. Keep unchanged in Korean: any text inside “ ” or 『 』, Korean words or sounds that are being taught (for example 받침 ㄹ, 친구들이랑), book titles, and the product name 스토리브릿지 (you may add a translation in parentheses only for book titles). Do not add explanations. Return exactly one translation per input item, in the same order.`;
+const I18N_SCHEMA={type:"object",additionalProperties:false,required:["items"],properties:{items:{type:"array",items:{type:"string"}}}};
+function i18nKey(s){ const vals=[]; return [s.replace(/\d+(?:[.,:]\d+)*/g,m=>{ vals.push(m); return "{"+(vals.length-1)+"}"; }),vals]; }
+function i18nText(src){
+  const m=src.match(/^(\s*)([\s\S]*?)(\s*)$/), core=m[2];
+  if(!/[가-힣]/.test(core)||/^[“\[][^”\]]*[”\]]$/.test(core)) return null;
+  const [k,vals]=i18nKey(core); if(I18N.seen) I18N.seen.add(k); if(I18N.lang==="ko") return null;
+  const t=I18N.dict[k]; if(t==null){ if(!I18N.miss.has(k)) I18N.queue.add(k); return null; }
+  return m[1]+t.replace(/\{(\d+)\}/g,(_,i)=>vals[i]==null?"":vals[i])+m[3];
+}
+const I18N_INL="b,strong,em,i,u";
+/* 굵은 글씨가 섞인 문장은 조각내지 않고 문장째로 번역한다 */
+function i18nRich(el){ const c=el&&el.children; if(!c||!c.length) return false; for(const x of c) if(!x.matches(I18N_INL)||x.attributes.length||x.children.length||!x.textContent) return false; return true; }
+function i18nRichEls(){ const s=new Set(); document.body.querySelectorAll(I18N_INL).forEach(c=>{ if(c.parentElement) s.add(c.parentElement); }); return [...s].filter(i18nRich); }
+function i18nNodes(){ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT), a=[]; let n; while((n=w.nextNode())) a.push(n); return a; }
+function i18nApply(){
+  if(I18N.lang==="ko"&&!I18N.seen) return;
+  for(const el of i18nRichEls()){ const src=el.innerHTML, st=I18N.rich.get(el); if((st&&st.t===src)||el.closest(I18N_SKIP)||el.matches(I18N_PSKIP)) continue;
+    const t=i18nText(src); if(t!=null&&!/<(?!\/?(?:b|strong|em|i|u)>)/i.test(t)){ I18N.rich.set(el,{o:src,t}); el.innerHTML=t; } }
+  for(const n of i18nNodes()){ const p=n.parentElement, src=n.nodeValue; if(!p||I18N.done.get(n)===src||p.closest(I18N_SKIP)||p.matches(I18N_PSKIP)||i18nRich(p)||(p.matches(I18N_INL)&&i18nRich(p.parentElement))) continue;
+    if(p.tagName==="OPTION"){ if(p.closest("#L-bookSel")&&p.value&&p.value!=="pdf") continue; if(!p.hasAttribute("value")) p.setAttribute("value",p.value); } /* 고른 값은 한국어 그대로 쓰이게 */
+    const t=i18nText(src); if(t!=null){ I18N.orig.set(n,src); I18N.done.set(n,t); n.nodeValue=t; } }
+  document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el=>{ if(el.closest(I18N_SKIP)) return; const st=I18N.attr.get(el)||{};
+    for(const a of I18N_ATTR){ const v=el.getAttribute(a); if(v==null||(st[a]&&st[a].t===v)) continue; const t=i18nText(v); if(t!=null){ st[a]={o:v,t}; el.setAttribute(a,t); } } I18N.attr.set(el,st); });
+  if(I18N.queue.size) i18nFlush();
+}
+async function i18nFlush(){
+  if(I18N.busy||I18N.lang==="ko") return; const code=I18N.code||SERVER.codeVal;
+  if(!SERVER.up||(SERVER.code&&!code)){ I18N.queue.clear(); return; } /* 예시 둘러보기에서는 서버에 번역을 맡기지 않는다 */
+  I18N.busy=true; const lang=I18N.lang, keys=[...I18N.queue].slice(0,40); keys.forEach(k=>I18N.queue.delete(k));
+  try{ const out=(await sCall("/api/chat",{method:"POST",headers:{"X-Demo-Code":code||"","Content-Type":"application/json"},body:JSON.stringify({system:i18nSys(lang),user:JSON.stringify({items:keys}),name:"ui_translate",schema:I18N_SCHEMA,images:[]})})).content.items;
+    if(!Array.isArray(out)||out.length!==keys.length) throw new Error("count");
+    if(lang===I18N.lang){ keys.forEach((k,i)=>{ I18N.dict[k]=I18N.extra[k]=String(out[i]); }); try{ localStorage.setItem("sb-i18n:"+lang,JSON.stringify(I18N.extra)); }catch(e){} } }
+  catch(e){ keys.forEach(k=>I18N.miss.add(k)); }
+  I18N.busy=false; if(lang===I18N.lang) i18nApply();
+}
+async function setUiLang(l){
+  if(!UI_LANGS.some(x=>x[0]===l)) l="ko";
+  for(const el of i18nRichEls()){ const st=I18N.rich.get(el); if(st&&st.t===el.innerHTML) el.innerHTML=st.o; I18N.rich.delete(el); }
+  for(const n of i18nNodes()){ if(I18N.orig.has(n)&&I18N.done.get(n)===n.nodeValue) n.nodeValue=I18N.orig.get(n); I18N.done.delete(n); }
+  document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el=>{ const st=I18N.attr.get(el); if(!st) return; for(const a in st) if(el.getAttribute(a)===st[a].t) el.setAttribute(a,st[a].o); I18N.attr.delete(el); });
+  I18N.lang=l; I18N.dict={}; I18N.extra={}; I18N.queue.clear(); I18N.miss.clear(); $("uiLang").value=l; document.documentElement.lang=l; try{ localStorage.setItem("sb-ui",l); }catch(e){}
+  if(l==="ko") return;
+  try{ const r=await fetch("i18n/"+l+".json",{cache:"no-cache"}); if(r.ok&&I18N.lang===l) Object.assign(I18N.dict,await r.json()); }catch(e){}
+  if(I18N.lang!==l) return;
+  try{ I18N.extra=JSON.parse(localStorage.getItem("sb-i18n:"+l)||"{}")||{}; Object.assign(I18N.dict,I18N.extra); }catch(e){}
+  i18nApply();
+}
+$("uiLang").innerHTML=UI_LANGS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("");
+$("uiLang").onchange=e=>{ setUiLang(e.target.value).then(()=>{ if(I18N.lang!=="ko") toast("자동 번역이에요. 강의에서 한 말과 따라 말할 문장은 한국어 그대로 보여요."); }); };
+new MutationObserver(()=>{ clearTimeout(I18N.t); I18N.t=setTimeout(i18nApply,60); }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_ATTR});
+try{ const l=localStorage.getItem("sb-ui"); if(l&&l!=="ko") setUiLang(l); }catch(e){}
 modeUI();
 if(typeof speechSynthesis!=="undefined") speechSynthesis.onvoiceschanged=()=>{};
 </script>

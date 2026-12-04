@@ -38,6 +38,7 @@ aws s3 cp --region "$REGION" "$ROOT/index.html" "s3://$BUCKET/index.html" --cont
 aws s3 cp --region "$REGION" "$TMP/config.json" "s3://$BUCKET/config.json" --content-type "application/json" --cache-control "no-cache"
 
 [ -d "$ROOT/demo-audio" ] && aws s3 sync --region "$REGION" "$ROOT/demo-audio" "s3://$BUCKET/demo-audio" --content-type "audio/mpeg" --cache-control "public, max-age=86400" --only-show-errors
+[ -d "$ROOT/i18n" ] && aws s3 sync --region "$REGION" "$ROOT/i18n" "s3://$BUCKET/i18n" --content-type "application/json; charset=utf-8" --cache-control "no-cache" --only-show-errors
 
 echo "4/4 캐시 비우기"
 aws cloudfront create-invalidation --distribution-id "$(out DistributionId)" --paths '/*' --query Invalidation.Status --output text

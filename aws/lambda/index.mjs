@@ -4,18 +4,18 @@
 // 경로: GET /api/health · POST /api/verify · POST /api/transcribe · POST /api/chat · POST /api/sessions/{list,put,video,del} · POST /api/best/{list,put,del} · POST /api/books/{get,pdf} · POST /api/tts
 import { createHash, createHmac } from "node:crypto";
 const OA = "https://api.openai.com/v1";
-const NAMES = new Set(["lecture_eval", "progress_note"]);
+const NAMES = new Set(["lecture_eval", "progress_note", "ui_translate"]);
 const hits = new Map(); // 함수 인스턴스 단위의 대략적 사용량 제한
 let KEY = "";
 const BUCKET = process.env.DATA_BUCKET || "", REGION = process.env.AWS_REGION || "ap-northeast-2";
 let S3;
 async function s3() { if (!S3) { const m = await import("@aws-sdk/client-s3"); S3 = { m, c: new m.S3Client({}) }; } return S3; }
 // S3 미리 서명 주소 (SigV4 쿼리 서명). 녹화는 Lambda를 거치지 않고 브라우저가 S3에 바로 올리고 내려받는다.
-function presign(method, key, expires = 3600) {
+function presign(method, key, expires = 3600, extra = {}) {
   const enc = x => encodeURIComponent(x).replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
   const host = `${BUCKET}.s3.${REGION}.amazonaws.com`, uri = "/" + key.split("/").map(enc).join("/");
   const now = new Date().toISOString().replace(/[-:]|\.\d{3}/g, ""), day = now.slice(0, 8), scope = `${day}/${REGION}/s3/aws4_request`;
-  const q = { "X-Amz-Algorithm": "AWS4-HMAC-SHA256", "X-Amz-Credential": `${process.env.AWS_ACCESS_KEY_ID}/${scope}`, "X-Amz-Date": now, "X-Amz-Expires": String(expires), "X-Amz-SignedHeaders": "host" };
+  const q = { "X-Amz-Algorithm": "AWS4-HMAC-SHA256", "X-Amz-Credential": `${process.env.AWS_ACCESS_KEY_ID}/${scope}`, "X-Amz-Date": now, "X-Amz-Expires": String(expires), "X-Amz-SignedHeaders": "host", ...extra };
   if (process.env.AWS_SESSION_TOKEN) q["X-Amz-Security-Token"] = process.env.AWS_SESSION_TOKEN;
   const qs = Object.keys(q).sort().map(k => `${enc(k)}=${enc(q[k])}`).join("&");
   const hash = x => createHash("sha256").update(x).digest("hex"), hmac = (k, x) => createHmac("sha256", k).update(x).digest();
@@ -74,11 +74,14 @@ export const handler = async (ev) => {
       }
       const id = String(b.id || ""); if (!/^\d{10,16}$/.test(id)) return fail(400, "bad id");
       if (op === "put") {
-        const txt = JSON.stringify({ ...(b.rec || {}), id: +id }); if (txt.length > 1500000) return fail(413, "리포트가 너무 커요");
+        const txt = JSON.stringify({ ...(b.rec || {}), id: +id }); if (txt.length > 400000) return fail(413, "리포트가 너무 커요");
         await c.send(new m.PutObjectCommand({ Bucket: BUCKET, Key: `${pre}${id}.json`, Body: txt, ContentType: "application/json" }));
         return J(200, { ok: true, upload: b.video ? presign("PUT", `${pre}${id}.media`) : null });
       }
-      if (op === "video") return J(200, { url: presign("GET", `${pre}${id}.media`) });
+      if (op === "video") { // dl이 오면 브라우저가 바로 내려받도록 파일 이름을 붙인다
+        const dl = /^[A-Za-z0-9._-]{3,80}$/.test(String(b.dl || "")) ? { "response-content-disposition": `attachment; filename="${b.dl}"` } : {};
+        return J(200, { url: presign("GET", `${pre}${id}.media`, 3600, dl) });
+      }
       if (op === "del") {
         await c.send(new m.DeleteObjectsCommand({ Bucket: BUCKET, Delete: { Objects: [{ Key: `${pre}${id}.json` }, { Key: `${pre}${id}.media` }] } }));
         return J(200, { ok: true });
