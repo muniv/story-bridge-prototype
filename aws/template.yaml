@@ -136,6 +136,9 @@ Resources:
                 Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
                 Resource: !Sub "${DataBucket.Arn}/u/*"
               - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+                Resource: !Sub "${DataBucket.Arn}/best/*"
+              - Effect: Allow
                 Action: s3:GetObject
                 Resource: !Sub "${DataBucket.Arn}/books/*"
               - Effect: Allow

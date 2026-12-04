@@ -1,7 +1,7 @@
 // 스토리브릿지 분석 서버 (AWS Lambda Function URL)
 // 브라우저가 보낸 음성 조각과 평가 요청을 OpenAI로 대신 전달한다. 녹화는 저장하지 않는다.
 // 연습 기록(리포트 JSON과 녹화)은 입장 코드별 폴더로 S3에 저장한다.
-// 경로: GET /api/health · POST /api/verify · POST /api/transcribe · POST /api/chat · POST /api/sessions/{list,put,video,del} · POST /api/books/{get,pdf} · POST /api/tts
+// 경로: GET /api/health · POST /api/verify · POST /api/transcribe · POST /api/chat · POST /api/sessions/{list,put,video,del} · POST /api/best/{list,put,del} · POST /api/books/{get,pdf} · POST /api/tts
 import { createHash, createHmac } from "node:crypto";
 const OA = "https://api.openai.com/v1";
 const NAMES = new Set(["lecture_eval", "progress_note"]);
@@ -83,6 +83,31 @@ export const handler = async (ev) => {
         await c.send(new m.DeleteObjectsCommand({ Bucket: BUCKET, Delete: { Objects: [{ Key: `${pre}${id}.json` }, { Key: `${pre}${id}.media` }] } }));
         return J(200, { ok: true });
       }
+      return fail(404, "not found");
+    }
+    if (path.startsWith("/api/best/")) { // 함께 배우기: 강사가 나누기로 한 잘한 순간 (글만. 이름·녹화는 없다)
+      if (!BUCKET) return fail(501, "저장 기능이 꺼져 있어요");
+      const me = createHash("sha256").update(mine0 || "open").digest("hex").slice(0, 32);
+      const op = path.slice("/api/best/".length), b = body.length ? JSON.parse(body.toString("utf8")) : {};
+      const { m, c } = await s3();
+      if (op === "list") {
+        const l = await c.send(new m.ListObjectsV2Command({ Bucket: BUCKET, Prefix: "best/", MaxKeys: 500 }));
+        const objs = (l.Contents || []).sort((x, y) => y.LastModified - x.LastModified).slice(0, 60);
+        const items = await Promise.all(objs.map(async o => {
+          const r = JSON.parse(await (await c.send(new m.GetObjectCommand({ Bucket: BUCKET, Key: o.Key }))).Body.transformToString());
+          const { owner, ...pub } = r; return { ...pub, mine: owner === me }; // 누가 나눴는지는 내보내지 않는다
+        }));
+        return J(200, { items });
+      }
+      const id = String(b.id || ""); if (!/^\d{10,16}_\d{1,5}$/.test(id)) return fail(400, "bad id");
+      const k = `best/${me.slice(0, 16)}_${id}.json`; // 열쇠에 내 코드의 해시가 들어가므로 남의 것은 고치거나 지울 수 없다
+      const s = (x, n) => String(x == null ? "" : x).slice(0, n);
+      if (op === "put") {
+        await c.send(new m.PutObjectCommand({ Bucket: BUCKET, Key: k, ContentType: "application/json",
+          Body: JSON.stringify({ owner: me, id, title: s(b.title, 80), q: s(b.q, 400), fb: s(b.fb, 600), aud: s(b.aud, 40), book: s(b.book, 80), d: s(b.d, 20) }) }));
+        return J(200, { ok: true });
+      }
+      if (op === "del") { await c.send(new m.DeleteObjectCommand({ Bucket: BUCKET, Key: k })); return J(200, { ok: true }); }
       return fail(404, "not found");
     }
     if (path === "/api/books/pdf") { // 목록에 있는 책의 PDF 미리보기 주소 (10분 동안만 열림)

@@ -123,6 +123,12 @@ footer{margin-top:28px;font-size:.8rem;color:var(--ink-2);display:flex;justify-c
 .kv .k{background:var(--bg);border:1px solid var(--line);border-radius:var(--r3);padding:10px 12px}
 .kv .k .v{font-family:var(--display);font-size:1.5rem;line-height:1.1;font-weight:800;letter-spacing:-.3px}
 .kv .k .l{font-size:.78rem;color:var(--ink-2)}
+.best{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.best .moment{gap:6px}
+.grow .lv{font-family:var(--display);font-size:1.5rem;font-weight:800;letter-spacing:-.3px;line-height:1.1}
+.grow ul{margin:0;padding:0;list-style:none;font-size:.86rem}
+.grow li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.grow li:last-child{border-bottom:0}
 .words{display:flex;flex-wrap:wrap;gap:6px}
 .words span{background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:2px 8px;font-size:.85rem}
 .goals li{margin-bottom:6px}
@@ -224,7 +230,7 @@ li[data-m]{cursor:pointer} li[data-m]:hover{text-decoration:underline}
 
 <div class="wrap">
 <header>
-  <div class="brand"><span class="mark" aria-hidden="true">S</span><h1>스토리브릿지</h1><span class="tag">프로토타입 v2.6</span></div>
+  <div class="brand"><span class="mark" aria-hidden="true">S</span><h1>스토리브릿지</h1><span class="tag">프로토타입 v2.7</span></div>
   <div class="row" id="who" hidden><span class="pill" id="whoPill"></span><button class="sm ghost" id="whoOut">나가기</button></div>
 </header>
 <section id="gate">
@@ -285,8 +291,13 @@ li[data-m]{cursor:pointer} li[data-m]:hover{text-decoration:underline}
         <div class="k"><div class="v num">6→3</div><div class="l">발음 연습 낱말 (1회→2회)</div></div>
         <div class="k"><div class="v num">210→185</div><div class="l">분당 어절 (적정 130~170)</div></div>
       </div>
+      <div id="D-grow"></div>
       <div class="tbox"><p class="eyebrow">AI가 본 연습 흐름</p><div class="small"><p>첫 회차보다 종합 점수가 61점에서 67점으로 올랐고, 말하는 속도도 느려졌습니다. 다만 전설을 설명하는 부분이 길어지는 점은 두 번 모두 나왔습니다.</p><ul style="margin:8px 0 0;padding-left:18px"><li><span class="pill ok">좋아졌어요</span> 말 빠르기가 분당 210어절에서 185어절로 줄었습니다.</li><li><span class="pill ok">좋아졌어요</span> 발음 연습 낱말이 6개에서 3개로 줄었습니다.</li><li><span class="pill warn">계속 연습</span> 다음 연습에서는 분당 170어절 아래로 한 번 더 늦춰 보세요.</li><li><span class="pill warn">계속 연습</span> 마무리 문장을 미리 정해 두고 끝에 꼭 말해 보세요.</li></ul></div></div>
     </div>
+  </div>
+  <div class="card stack" style="margin-top:16px">
+    <div><p class="eyebrow">함께 배우기</p><h2>다른 강사들의 잘한 순간</h2><p class="muted small">강사들이 리포트에서 ‘다른 강사와 나누기’를 누른 순간입니다. 그때 한 말과 AI의 설명만 나누고, 이름과 녹화는 나누지 않아요.</p></div>
+    <div class="best" id="L-best"></div>
   </div>
 </section>
 
@@ -630,9 +641,10 @@ function renderTimeline(){
 }
 function renderMoment(){
   const m=MOMENTS[curM], el=$("L-moment"); el.className="moment "+m.type;
-  el.innerHTML=`<div class="row between"><strong class="num">${fmt(m.t)} · ${m.title}</strong><div class="row" style="gap:4px"><span class="pill ${m.type==="good"?"ok":"warn"}">${m.type==="good"?"잘한 순간":"고치면 좋아요"}</span><button class="sm ghost" data-nav="-1" aria-label="이전 순간">‹</button><span class="small muted num">${curM+1}/${MOMENTS.length}</span><button class="sm ghost" data-nav="1" aria-label="다음 순간">›</button></div></div>${m.q?`<div class="q">${m.q}</div>`:""}<p class="small">${m.fb}</p><div class="row"><button class="sm" id="L-mplay">▶ 영상에서 이 순간 재생</button></div>${m.say?`<div class="say"><span class="eyebrow">이렇게 말해 보세요</span><br>${m.say} <button class="sm" style="margin-left:6px" data-say="${m.say.replace(/"/g,"&quot;")}">▶ 듣기</button></div>`:""}`;
+  el.innerHTML=`<div class="row between"><strong class="num">${fmt(m.t)} · ${m.title}</strong><div class="row" style="gap:4px"><span class="pill ${m.type==="good"?"ok":"warn"}">${m.type==="good"?"잘한 순간":"고치면 좋아요"}</span><button class="sm ghost" data-nav="-1" aria-label="이전 순간">‹</button><span class="small muted num">${curM+1}/${MOMENTS.length}</span><button class="sm ghost" data-nav="1" aria-label="다음 순간">›</button></div></div>${m.q?`<div class="q">${m.q}</div>`:""}<p class="small">${m.fb}</p><div class="row"><button class="sm" id="L-mplay">▶ 영상에서 이 순간 재생</button>${m.type==="good"?`<button class="sm ghost" id="L-mshare">${isShared(m)?"나눔 취소":"다른 강사와 나누기"}</button>`:""}</div>${m.say?`<div class="say"><span class="eyebrow">이렇게 말해 보세요</span><br>${m.say} <button class="sm" style="margin-left:6px" data-say="${m.say.replace(/"/g,"&quot;")}">▶ 듣기</button></div>`:""}`;
   el.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>selectMoment(curM+ +b.dataset.nav));
   $("L-mplay").onclick=()=>playAt(m.t);
+  const sh=$("L-mshare"); if(sh) sh.onclick=()=>shareMoment(m,sh);
   const sb=el.querySelector("[data-say]"); if(sb) sb.onclick=()=>{ stopPlay(); say(sb.dataset.say.replace(/\([^)]*\)/g," . ").replace(/[“”]/g,""),false,0.9); };
 }
 function renderTranscript(){
@@ -962,6 +974,47 @@ summary: 처음과 견주어 지금 어떤지 두 문장. improved: 숫자나 �
   try{ const t=await llmJSON(sys,JSON.stringify({회차별기록:rows}),"progress_note",TREND_SCHEMA); try{ localStorage.setItem(key,JSON.stringify({sig,t})); }catch(e){} if(my===trendRun&&$("R-trend")) $("R-trend").innerHTML=trendHTML(t); }
   catch(e){ if(my===trendRun&&$("R-trend")) $("R-trend").innerHTML=`<span class="muted">지금은 정리하지 못했어요. 잠시 뒤 연습실에 다시 들어와 주세요.</span>`; }
 }
+/* 성장 포인트: 연습을 이어 가는 것과 점수가 오른 것을 점수로 쌓는다. 혜택(쿠폰·우선 배정)은 아시안허브가 정한다 */
+const LEVELS=[[0,"새싹"],[30,"잎새"],[60,"꽃"],[100,"열매"]];
+function growthHTML(asc,nShared){
+  let done=0, up=0, pv=null; asc.forEach(x=>{ if((+x.dur||0)<180) return; done++; if(pv&&+x.total>+pv.total) up++; pv=x; });
+  const p=done*10+up*5+nShared*5, li=LEVELS.filter(l=>p>=l[0]).length-1, nx=LEVELS[li+1], base=LEVELS[li][0];
+  return `<div class="tbox grow stack" style="gap:8px"><p class="eyebrow">성장 포인트</p><div class="lv num">${p}점 · ${LEVELS[li][1]}</div>
+    <div><div class="bar" role="img" aria-label="다음 단계까지"><i style="width:${nx?Math.round((p-base)/(nx[0]-base)*100):100}%;background:var(--accent)"></i></div><p class="muted small" style="margin-top:4px">${nx?`다음 단계 ‘${nx[1]}’까지 ${nx[0]-p}점`:"가장 높은 단계예요"}</p></div>
+    <ul><li><span>연습 끝내기 ${done}번</span><b class="num">+${done*10}</b></li><li><span>지난번보다 점수 오름 ${up}번</span><b class="num">+${up*5}</b></li><li><span>잘한 순간 나누기 ${nShared}개</span><b class="num">+${nShared*5}</b></li></ul>
+    <p class="muted small">3분이 넘는 연습만 셉니다. 혜택은 아직 정해지지 않았어요. 아시안허브와 정하면 여기에 보여 드려요 (예: 단계가 오를 때 커피 쿠폰, 열매 단계는 강의 요청 먼저 배정).</p></div>`;
+}
+/* 함께 배우기: 강사가 나누기로 한 잘한 순간을 모든 강사에게 보여 준다. 글만 나누고 이름·녹화는 나누지 않는다 */
+let BEST=[];
+const BEST_DEMO=[
+  {aud:"유치원 (5~7세)",book:"달님은 하나예요",title:"아이들 경험으로 시작했어요",q:"여러분, 추석에 뭐 했어요? 송편 먹었어요? 선생님 나라에도 추석이 있어요.",fb:"아이들이 아는 것(한국 추석)에서 출발해 책으로 넘어가는 좋은 도입입니다.",mine:true},
+  {aud:"유치원 (5~7세)",book:"달님은 하나예요",title:"실물을 보여 주며 물었어요",q:"이게 바로 덴옹사오예요. 만져 볼 사람?",fb:"낱말을 설명하기 전에 실물을 먼저 보여 주고, 아이들이 손을 들게 했습니다."},
+  {aud:"초등 저학년 (1~2학년)",book:"책 없이 연습",title:"질문한 뒤 기다렸어요",q:"필리핀에서는 설날에 동그란 과일을 열두 개 놓아요. 왜 동그란 과일일까요?",fb:"질문 뒤 3초를 기다려 아이 두 명의 대답을 듣고 설명을 이어 갔습니다."}];
+const plain=h=>{ const d=document.createElement("div"); d.innerHTML=String(h||""); return d.textContent.trim(); };
+const bApi=(op,body)=>sCall("/api/best/"+op,{method:"POST",headers:{"X-Demo-Code":SERVER.codeVal||"","Content-Type":"application/json"},body:JSON.stringify(body||{})});
+async function loadBest(){ if(!useServerStore()){ BEST=[]; return; } try{ BEST=(await bApi("list")).items||[]; }catch(e){ BEST=[]; } }
+const bestId=m=>CUR?CUR.id+"_"+Math.round(m.t):"";
+function isShared(m){ return !!(REAL&&CUR&&BEST.some(b=>b.mine&&b.id===bestId(m))); }
+async function shareMoment(m,btn){
+  if(!(REAL&&CUR&&useServerStore())){ toast(MODE==="demo"?"예시 둘러보기에서는 나누지 않아요. 입장 코드로 들어오면 나눌 수 있어요.":"서버에 연결되어야 나눌 수 있어요"); return; }
+  const id=bestId(m);
+  try{
+    if(isShared(m)){ await bApi("del",{id}); BEST=BEST.filter(b=>!(b.mine&&b.id===id)); toast("나눔을 취소했어요"); }
+    else{
+      if(btn.dataset.sure!=="1"){ btn.dataset.sure="1"; btn.textContent="말한 문장과 AI 설명만 나눠요 · 한 번 더 누르기"; setTimeout(()=>{ if(btn.isConnected&&btn.dataset.sure==="1"){ btn.dataset.sure=""; btn.textContent="다른 강사와 나누기"; } },5000); return; }
+      const it={id,title:plain(m.title),q:plain(m.q).replace(/^[“"]|[”"]$/g,""),fb:plain(m.fb),aud:HEAD.aud||"",book:plain(HEAD.book)||"책 없이 연습",d:CUR.d||""};
+      await bApi("put",it); BEST.unshift(Object.assign({mine:true},it)); toast("다른 강사들과 나눴어요 · 성장 포인트 +5");
+    }
+  }catch(e){ toast("하지 못했어요: "+e.message); }
+  if(MOMENTS[curM]===m) renderMoment();
+}
+function renderBest(){
+  const el=$("L-best"); if(!el) return; const demo=MODE!=="real", list=demo?BEST_DEMO:BEST;
+  if(!list.length){ el.innerHTML=`<p class="muted small">${useServerStore()?"아직 나눈 순간이 없어요. 리포트의 ‘잘한 순간’에서 ‘다른 강사와 나누기’를 누르면 여기에 보여요.":"서버에 연결되면 다른 강사들이 나눈 순간을 보여 드려요."}</p>`; return; }
+  el.innerHTML=list.map((b,k)=>`<div class="moment good"><div class="row" style="gap:4px"><span class="pill">${esc(b.aud||"수업 대상 없음")}</span><span class="pill ok">${esc(b.book||"")}</span>${b.mine?`<span class="pill warn">${demo?"예시 강사가 나눔":"내가 나눔"}</span>`:""}</div><strong>${esc(b.title)}</strong><div class="q">“${esc(b.q)}”</div><p class="small">${esc(b.fb)}</p><div class="row"><button class="sm" data-bsay="${k}">▶ 듣기</button>${b.mine&&!demo?`<button class="sm ghost" data-bdel="${k}">나눔 취소</button>`:""}</div></div>`).join("");
+  el.querySelectorAll("[data-bsay]").forEach(x=>x.onclick=()=>{ stopPlay(); say(list[+x.dataset.bsay].q,false,0.9); });
+  el.querySelectorAll("[data-bdel]").forEach(x=>x.onclick=async()=>{ const b=list[+x.dataset.bdel]; try{ await bApi("del",{id:b.id}); toast("나눔을 취소했어요"); }catch(e){ toast("취소하지 못했어요: "+e.message); } if(MODE==="real") renderMyHist(); });
+}
 function sessNo(x){ const asc=SESS.slice().sort((a,b)=>a.id-b.id); return x.n||asc.indexOf(x)+1; }
 function nextNo(){ return SESS.reduce((m,x)=>Math.max(m,sessNo(x)),0)+1; }
 async function renderMyHist(){
@@ -983,8 +1036,10 @@ async function renderMyHist(){
   const prev=asc[asc.length-2], ch=(f)=>prev?`${f(prev)}→${f(last)}`:String(f(last));
   $("R-side").innerHTML=`<p class="eyebrow">점수 추이</p>${chart}`
     +(last?`<div class="kv"><div class="k"><div class="v num">${ch(nW)}</div><div class="l">발음 연습 낱말${prev?` (${sessNo(prev)}회→${sessNo(last)}회)`:""}</div></div><div class="k"><div class="v num">${ch(wpm)}</div><div class="l">분당 어절 (적정 130~170)</div></div></div>`:"")
-    +`<div class="tbox"><p class="eyebrow">AI가 본 연습 흐름</p><div class="small" id="R-trend"></div></div>`;
+    +`<div id="R-grow"></div><div class="tbox"><p class="eyebrow">AI가 본 연습 흐름</p><div class="small" id="R-trend"></div></div>`;
   renderTrend(asc);
+  $("R-grow").innerHTML=growthHTML(asc,0);
+  loadBest().then(()=>{ renderBest(); if($("R-grow")) $("R-grow").innerHTML=growthHTML(asc,BEST.filter(b=>b.mine).length); });
 
 }
 async function openSession(id){
@@ -1001,7 +1056,7 @@ function setMode(m){
   if(m==="gate"){ $("G-code").value=""; return; }
   $("whoPill").textContent=m==="real"?(SERVER.codeVal?SERVER.codeVal+" · ":"")+"실제 분석":"예시 둘러보기"; $("whoPill").className="pill "+(m==="real"?"ok":"warn"); $("whoOut").textContent=m==="real"?"나가기":"입장 코드 넣기";
   $("topNote").innerHTML=m==="real"?"프로토타입입니다. <b>녹화 시작하기</b>로 모의 강의를 녹화하면 그 녹화를 실제로 받아쓰고 평가하고, 리포트와 녹화를 내 연습 기록에 저장합니다. 분석은 녹화의 소리를 받아쓴 글과, 녹화에서 몇 초마다 뽑은 화면 장면(시선·표정·몸짓)을 함께 봅니다.":"<b>예시 둘러보기</b>입니다. 화면의 강사, 점수, 리포트는 모두 예시 데이터예요. 내 녹화를 실제로 분석하려면 오른쪽 위 ‘입장 코드 넣기’로 들어오세요.";
-  $("L1demo").hidden=m!=="demo"; $("L1real").hidden=m!=="real"; if(m==="real") renderMyHist();
+  $("L1demo").hidden=m!=="demo"; $("L1real").hidden=m!=="real"; if(m==="real") renderMyHist(); else { BEST=[]; renderBest(); $("D-grow").innerHTML=growthHTML([{total:61,dur:1082},{total:67,dur:1270}],1); }
   buildBookSel(m==="demo"); $("L-bookSel").value=m==="demo"?"dalnim":""; bookUI();
   setSelf(m==="demo"?SELF_DEMO:null);
   $("L-recBox").hidden=$("L-drop").hidden=m==="demo"; $("L-demoBox").hidden=m!=="demo";
@@ -1106,7 +1161,7 @@ function applyResult(segs,met,ev,dur){
   const words=(ev.words||[]).filter(w=>w.word&&w.word.trim()).slice(0,5).map(w=>{ const p=w.word.trim(), t=snap(w.t); return {w:esc(p),plain:p,n:Math.max(1,all.split(p).length-1),t,tip:esc(w.tip),sent:esc(w.sentence),plainSent:w.sentence,heard:"",ctx:(tr.find(l=>l.t===t)||tr[0]).x}; });
   const bk=theBook(), book=bk&&bk.text?(ev.book||[]).slice(0,12).map(b=>({p:esc(b.page).replace(/쪽$/,""),x:esc(b.text),t:b.status==="빠짐"?null:snap(b.t),s:b.status==="읽음"||b.status==="풀어 말함"?"ok":"warn",l:b.status,n:esc(b.note)})):[];
   loadData({AI:ai,GAPS:sc.map(x=>esc(x.reason)),DUR:D,MOMENTS:moments,TR:tr,WORDS:words,BOOK:book,
-    HEAD:{head:`${no}회차 · 오늘 · 모의 강의 ${fmt(D)}`,total:tot,book:bk?esc(bk.name):"",bookNoText:!!(bk&&!bk.text),memoDraft:String(ev.memo||""),shots:ev._shots||0,visNote:ev._visFail?"이번에는 화면 장면을 분석하지 못해 소리만으로 평가했어요.":(ev._shots?"":(lecMedia.kind==="audio"?"소리만 녹음한 연습이라 화면은 보지 못했어요.":"")),delta:prevS?`지난번보다 ${tot-prevS.total>=0?"+":""}${tot-prevS.total}`:"",sum:esc(ev.summary)},
+    HEAD:{head:`${no}회차 · 오늘 · 모의 강의 ${fmt(D)}`,total:tot,aud:$("L-age").value,book:bk?esc(bk.name):"",bookNoText:!!(bk&&!bk.text),memoDraft:String(ev.memo||""),shots:ev._shots||0,visNote:ev._visFail?"이번에는 화면 장면을 분석하지 못해 소리만으로 평가했어요.":(ev._shots?"":(lecMedia.kind==="audio"?"소리만 녹음한 연습이라 화면은 보지 못했어요.":"")),delta:prevS?`지난번보다 ${tot-prevS.total>=0?"+":""}${tot-prevS.total}`:"",sum:esc(ev.summary)},
     MET:{bw:met.bw,series:met.series,kv:[[String(met.wpm),"평균 어절/분 (적정 130~170)"],[met.fillers+"회","군더더기 말 “어…”, “음…”"],[met.wait==null?"–":met.wait.toFixed(1)+"초","질문 뒤 평균 기다림 (목표 3초)"]]},
     VIS:(ev.visual||[]).slice(0,6).map(v=>({t:snap(v.t),ok:!!v.ok,note:esc(v.note)})),FLOW:(ev.flow||[]).map(f=>({ok:!!f.ok,text:esc(f.text)})),GOALS:(ev.goals||[]).map(g=>({b:esc(g.title),d:esc(g.detail)}))},true);
   const n=new Date();
