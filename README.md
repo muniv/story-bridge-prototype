@@ -114,6 +114,36 @@ AI가 평가하는 다섯 가지 항목은 다음과 같습니다.
 
 빌드 과정이 없는 정적 페이지 한 장과 분석 서버 하나입니다.
 
+```mermaid
+flowchart LR
+  U["강사 브라우저<br/>녹화 · 소리 꺼내기 · 장면 남기기"]
+
+  subgraph AWS["AWS 서울 리전"]
+    CF["CloudFront"]
+    SITE[("S3 페이지<br/>index.html · i18n · 예시 소리")]
+    FN["Lambda 분석 서버<br/>입장 코드 확인 · 요청 횟수 제한"]
+    DATA[("S3 저장 (비공개)<br/>리포트 · 녹화 · 책 본문 · 나눈 순간")]
+    SSM["Parameter Store<br/>OpenAI 키"]
+    POLLY["Polly<br/>모범 발음"]
+  end
+
+  subgraph OAI["OpenAI"]
+    STT["whisper-1<br/>받아쓰기"]
+    LLM["gpt-6-luna<br/>평가 · 메모 · 화면 번역"]
+  end
+
+  U -- "화면 받기" --> CF --> SITE
+  U -- "소리 2분 조각 · 장면 · 입장 코드" --> FN
+  U -. "녹화 올리기·내려받기<br/>(서명된 주소로 직접)" .-> DATA
+  FN --> STT
+  FN --> LLM
+  FN --> POLLY
+  FN -- "리포트 읽기·쓰기, 서명된 주소 발급" --> DATA
+  FN -- "키 읽기" --> SSM
+```
+
+녹화 파일은 크기 때문에 분석 서버를 거치지 않고, 서버가 내준 서명된 주소로 브라우저가 저장소에 바로 올리고 내려받습니다. OpenAI에는 소리와 장면 몇 장만 가고 녹화 영상 전체는 가지 않습니다.
+
 ```
 index.html            화면 전체 (HTML·CSS·JS 한 파일)
 i18n/<언어>.json      화면 글자 번역 사전 13개
