@@ -133,21 +133,6 @@ aws/deploy.sh         배포 스크립트
 | 저장 | 비공개 S3 버킷 (입장 코드별 폴더, 녹화 30일 수명 주기) |
 | API 키 | SSM Parameter Store (SecureString). 저장소에는 키와 입장 코드가 없습니다 |
 
-## 배포
-
-```bash
-# 처음 한 번: OpenAI 키를 Parameter Store에 넣고, 입장 코드를 정해 배포
-aws ssm put-parameter --region ap-northeast-2 --name /story-bridge/openai-key --type SecureString --value 'sk-...'
-DEMO_CODE='code01,code02,code03' aws/deploy.sh   # 쉼표로 여러 개. 코드마다 연습 기록이 따로 쌓임
-
-# 그다음부터 (입장 코드는 지난 값 유지)
-aws/deploy.sh
-```
-
-배포가 끝나면 페이지 주소(`https://….cloudfront.net`)가 출력됩니다. AWS에 올린 페이지는 함께 올라간 `config.json`을 읽어 AWS 분석 서버를 씁니다.
-
-GitHub Pages(https://muniv.github.io/story-bridge-prototype/)는 `lecture-focus` 브랜치를 그대로 보여 주지만 `config.json`이 없어 예전 팀 서버를 씁니다. 저장과 책 목록이 없으니 실제로 쓸 때는 위의 CloudFront 주소를 쓰세요.
-
 ## 브랜치
 
 - `lecture-focus`: 지금 버전 (강의 연습 도우미, v2.9)
